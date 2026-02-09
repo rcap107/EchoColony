@@ -1148,6 +1148,9 @@ private string BuildContextualPrompt(Pawn speaker, List<Pawn> group, List<string
     bool isLMStudio = MyMod.Settings.modelSource == ModelSource.Local &&
                       MyMod.Settings.localModelProvider == LocalModelProvider.LMStudio;
 
+    bool isOllama = MyMod.Settings.modelSource == ModelSource.Local &&
+                    MyMod.Settings.localModelProvider == LocalModelProvider.Ollama;
+
     string finalPrompt;
     IEnumerator coroutine;
 
@@ -1159,6 +1162,11 @@ private string BuildContextualPrompt(Pawn speaker, List<Pawn> group, List<string
     else if (isLMStudio)
     {
         finalPrompt = LMStudioPromptBuilder.Build(speaker, prompt);
+        coroutine = GeminiAPI.SendRequestToLocalModel(finalPrompt, callback);
+    }
+    else if (isOllama)
+    {
+        finalPrompt = OllamaPromptBuilder.Build(speaker, prompt);
         coroutine = GeminiAPI.SendRequestToLocalModel(finalPrompt, callback);
     }
     else if (MyMod.Settings.modelSource == ModelSource.Local)
@@ -1262,6 +1270,9 @@ private string BuildContextualPrompt(Pawn speaker, List<Pawn> group, List<string
                 bool isLMStudio = MyMod.Settings.modelSource == ModelSource.Local &&
                                 MyMod.Settings.localModelProvider == LocalModelProvider.LMStudio;
 
+                bool isOllama = MyMod.Settings.modelSource == ModelSource.Local &&
+                                MyMod.Settings.localModelProvider == LocalModelProvider.Ollama;
+
                 IEnumerator memoryCoroutine;
 
                 if (isKobold)
@@ -1273,6 +1284,11 @@ private string BuildContextualPrompt(Pawn speaker, List<Pawn> group, List<string
                 {
                     string lmPrompt = LMStudioPromptBuilder.Build(pawn, personalPrompt);
                     memoryCoroutine = GeminiAPI.SendRequestToLocalModel(lmPrompt, memoryCallback);
+                }
+                else if (isOllama)
+                {
+                    string ollamaPrompt = OllamaPromptBuilder.Build(pawn, personalPrompt);
+                    memoryCoroutine = GeminiAPI.SendRequestToLocalModel(ollamaPrompt, memoryCallback);
                 }
                 else if (MyMod.Settings.modelSource == ModelSource.Local)
                 {
@@ -1439,6 +1455,9 @@ private string BuildContextualPrompt(Pawn speaker, List<Pawn> group, List<string
                 bool isLMStudio = MyMod.Settings.modelSource == ModelSource.Local &&
                                 MyMod.Settings.localModelProvider == LocalModelProvider.LMStudio;
 
+                bool isOllama = MyMod.Settings.modelSource == ModelSource.Local &&
+                                MyMod.Settings.localModelProvider == LocalModelProvider.Ollama;
+
                 IEnumerator resumenCoroutine;
 
                 if (isKobold)
@@ -1450,6 +1469,11 @@ private string BuildContextualPrompt(Pawn speaker, List<Pawn> group, List<string
                 {
                     string lmPrompt = LMStudioPromptBuilder.Build(group[0], resumenPrompt);
                     resumenCoroutine = GeminiAPI.SendRequestToLocalModel(lmPrompt, resumenCallback);
+                }
+                else if (isOllama)
+                {
+                    string ollamaPrompt = OllamaPromptBuilder.Build(group[0], resumenPrompt);
+                    resumenCoroutine = GeminiAPI.SendRequestToLocalModel(ollamaPrompt, resumenCallback);
                 }
                 else if (MyMod.Settings.modelSource == ModelSource.Local)
                 {

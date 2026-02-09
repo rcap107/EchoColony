@@ -331,6 +331,9 @@ namespace EchoColony
             bool isLMStudio = MyMod.Settings.modelSource == ModelSource.Local &&
                               MyMod.Settings.localModelProvider == LocalModelProvider.LMStudio;
 
+            bool isOllama = MyMod.Settings.modelSource == ModelSource.Local &&
+                            MyMod.Settings.localModelProvider == LocalModelProvider.Ollama;
+
             IEnumerator memoryCoroutine;
 
             if (isKobold)
@@ -344,6 +347,12 @@ namespace EchoColony
                 string lmPrompt = LMStudioPromptBuilder.Build(pawn, prompt);
                 memoryCoroutine = GeminiAPI.SendRequestToLocalModel(lmPrompt, callback);
                 Log.Message("[EchoColony] Optimizing memory with LMStudio");
+            }
+            else if (isOllama)
+            {
+                string ollamaPrompt = OllamaPromptBuilder.Build(pawn, prompt);
+                memoryCoroutine = GeminiAPI.SendRequestToLocalModel(ollamaPrompt, callback);
+                Log.Message("[EchoColony] Optimizing memory with Ollama");
             }
             else if (MyMod.Settings.modelSource == ModelSource.Local)
             {

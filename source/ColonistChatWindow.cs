@@ -98,6 +98,8 @@ namespace EchoColony
                     contextPrompt = KoboldPromptBuilder.Build(pawn, "");
                 else if (MyMod.Settings.localModelProvider == LocalModelProvider.LMStudio)
                     contextPrompt = LMStudioPromptBuilder.Build(pawn, "");
+                else if (MyMod.Settings.localModelProvider == LocalModelProvider.Ollama)
+                    contextPrompt = OllamaPromptBuilder.Build(pawn, "");
                 else
                     contextPrompt = ColonistPromptContextBuilder.Build(pawn, "");
             }
@@ -514,6 +516,9 @@ namespace EchoColony
             bool isLMStudio = MyMod.Settings.modelSource == ModelSource.Local &&
                               MyMod.Settings.localModelProvider == LocalModelProvider.LMStudio;
 
+            bool isOllama = MyMod.Settings.modelSource == ModelSource.Local &&
+                            MyMod.Settings.localModelProvider == LocalModelProvider.Ollama;
+
             string prompt;
 
             if (isKobold)
@@ -524,6 +529,10 @@ namespace EchoColony
             {
                 prompt = LMStudioPromptBuilder.Build(pawn, userMsg);
             }
+            else if (isOllama)
+            {
+                prompt = OllamaPromptBuilder.Build(pawn, userMsg);
+            }
             else
             {
                 messageHistory.Add(new GeminiMessage("user", userMsg));
@@ -532,7 +541,7 @@ namespace EchoColony
 
             IEnumerator coroutine;
 
-            if (isKobold || isLMStudio || MyMod.Settings.modelSource == ModelSource.Local)
+            if (isKobold || isLMStudio || isOllama || MyMod.Settings.modelSource == ModelSource.Local)
             {
                 coroutine = GeminiAPI.SendRequestToLocalModel(prompt, OnResponse);
             }
@@ -815,6 +824,9 @@ namespace EchoColony
         bool isLMStudio = MyMod.Settings.modelSource == ModelSource.Local &&
                           MyMod.Settings.localModelProvider == LocalModelProvider.LMStudio;
 
+        bool isOllama = MyMod.Settings.modelSource == ModelSource.Local &&
+                        MyMod.Settings.localModelProvider == LocalModelProvider.Ollama;
+
         IEnumerator memoryCoroutine;
 
         if (isKobold)
@@ -828,6 +840,12 @@ namespace EchoColony
             string lmPrompt = LMStudioPromptBuilder.Build(pawn, fullPrompt);
             memoryCoroutine = GeminiAPI.SendRequestToLocalModel(lmPrompt, memoryCallback);
             Log.Message("[EchoColony] Starting memory with LMStudio");
+        }
+        else if (isOllama)
+        {
+            string ollamaPrompt = OllamaPromptBuilder.Build(pawn, fullPrompt);
+            memoryCoroutine = GeminiAPI.SendRequestToLocalModel(ollamaPrompt, memoryCallback);
+            Log.Message("[EchoColony] Starting memory with Ollama");
         }
         else if (MyMod.Settings.modelSource == ModelSource.Local)
         {
@@ -1012,6 +1030,9 @@ namespace EchoColony
         bool isLMStudio = MyMod.Settings.modelSource == ModelSource.Local &&
                           MyMod.Settings.localModelProvider == LocalModelProvider.LMStudio;
 
+        bool isOllama = MyMod.Settings.modelSource == ModelSource.Local &&
+                        MyMod.Settings.localModelProvider == LocalModelProvider.Ollama;
+
         IEnumerator finalCoroutine;
 
         if (isKobold)
@@ -1023,6 +1044,11 @@ namespace EchoColony
         {
             string lmPrompt = LMStudioPromptBuilder.Build(pawn, fullPrompt);
             finalCoroutine = GeminiAPI.SendRequestToLocalModel(lmPrompt, finalMemoryCallback);
+        }
+        else if (isOllama)
+        {
+            string ollamaPrompt = OllamaPromptBuilder.Build(pawn, fullPrompt);
+            finalCoroutine = GeminiAPI.SendRequestToLocalModel(ollamaPrompt, finalMemoryCallback);
         }
         else if (MyMod.Settings.modelSource == ModelSource.Local)
         {
@@ -1232,6 +1258,8 @@ namespace EchoColony
                                     coroutine = GeminiAPI.SendRequestToLocalModel(KoboldPromptBuilder.Build(pawn, userMsg), OnResponse);
                                 else if (MyMod.Settings.localModelProvider == LocalModelProvider.LMStudio)
                                     coroutine = GeminiAPI.SendRequestToLocalModel(LMStudioPromptBuilder.Build(pawn, userMsg), OnResponse);
+                                else if (MyMod.Settings.localModelProvider == LocalModelProvider.Ollama)
+                                    coroutine = GeminiAPI.SendRequestToLocalModel(OllamaPromptBuilder.Build(pawn, userMsg), OnResponse);
                                 else
                                     coroutine = GeminiAPI.SendRequestToLocalModel(userMsg, OnResponse);
                             }
